@@ -15,22 +15,29 @@
     <p class="tagline">An agent that checks the claims in a paragraph, and refuses to guess.</p>
   </div>
   <div class="meta">
-    <span id="status" class="status" role="status" aria-live="polite">idle</span>
+    <span id="status" class="status" role="status" aria-live="polite">loading</span>
   </div>
 </header>
 
 <main>
-  <section class="panel input" aria-labelledby="input-h">
-    <h2 id="input-h">Paste a paragraph</h2>
-    <textarea id="paragraph" rows="7" spellcheck="false"></textarea>
+  <section class="panel input" aria-labelledby="runs-h">
+    <h2 id="runs-h">Recorded runs</h2>
+    <label class="field" for="runSelect">Run</label>
+    <select id="runSelect" aria-describedby="runNote"></select>
+    <p id="runNote" class="hint">Real runs of this agent against live Wikipedia, recorded with the model named under each run. The trace and the verdicts below are exactly what the agent produced.</p>
+
+    <h2 class="spaced">Paragraph</h2>
+    <textarea id="paragraph" rows="5" readonly aria-label="The paragraph this run checked"></textarea>
+
     <div class="row">
-      <button id="run" class="primary">Check claims</button>
-      <button id="replay" class="ghost">Replay a recorded run</button>
+      <button id="run" class="primary">Run live</button>
       <button id="clear" class="ghost">Clear</button>
     </div>
+    <p id="liveNote" class="hint">Live mode calls a model in this browser. The keyless default is rate limited per network, so live runs usually need an endpoint and key under Model settings.</p>
+
     <details class="settings">
-      <summary>Model settings</summary>
-      <p class="hint">The default endpoint is keyless and rate limited (100 replies a day per network). Paste any OpenAI-compatible endpoint and key to run on your own model. The key stays in this browser.</p>
+      <summary>Model settings (live mode)</summary>
+      <p class="hint">Any OpenAI-compatible endpoint works. The key is kept in this browser's localStorage and sent only to the endpoint you name.</p>
       <label>Endpoint <input id="endpoint" type="url" placeholder="https://text.pollinations.ai/openai" /></label>
       <label>Model <input id="model" type="text" placeholder="openai" /></label>
       <label>API key <input id="apikey" type="password" placeholder="optional" autocomplete="off" /></label>
@@ -51,7 +58,7 @@
 </main>
 
 <footer>
-  <p>Sources: English Wikipedia, fetched live by the agent through its own tools. Path: plan &rarr; search &rarr; read &rarr; judge &rarr; verify the quote &rarr; repair and retry when the evidence is thin.</p>
+  <p>Sources: English Wikipedia, fetched live by the agent through its own tools. Path: plan &rarr; search &rarr; read &rarr; select passages &rarr; judge &rarr; verify the quote &rarr; repair and retry when the evidence is thin.</p>
 </footer>
 
 <script type="module" src="src/app.js"></script>
