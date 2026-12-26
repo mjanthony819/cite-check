@@ -58,8 +58,12 @@ limit per network, so under load you will see it answer `402 Free limit reached`
 the trace. Paste any OpenAI-compatible endpoint and key under **Model settings** to run on your own model - the key is
 kept in `localStorage` in your browser and is sent only to the endpoint you name.
 
-**Replay.** "Replay a recorded run" plays back a saved trace from `demo/trace.json`, so the loop can be inspected
-without any model access.
+**Recorded runs.** The page opens on a recorded run: real end-to-end runs of this agent, saved with the full trace,
+the paragraphs checked and the verdicts it produced, each stamped with the time it was recorded and the model it ran
+on. They need no key and no model access, and they are real output, not mockups. Pick a different run from the
+selector at the top.
+
+**Live mode.** With an endpoint and key under Model settings, the same loop runs in the browser on your own model.
 
 ## What it is not
 
@@ -74,12 +78,12 @@ without any model access.
 ```
 index.html        the page
 styles.css
-src/agent.js      the loop: plan, search, read, select, judge, verify, repair
-src/model.js      model client: OpenAI-compatible, retries, backoff, lenient JSON
-src/tools.js      Wikipedia search and page fetch, relevance and passage selection
-src/app.js        UI: trace pane, verdict cards, settings
-demo/trace.json   a recorded run, used by the replay button
-eval/             the labelled claim set and the measured results
+app.js            UI: recorded runs, live mode, trace pane, verdict cards
+agent.js          the loop: plan, search, read, select, judge, verify, repair
+model.js          model client: OpenAI-compatible, retries, backoff, lenient JSON
+tools.js          Wikipedia search and page fetch, relevance and passage selection
+runs.json         the recorded runs the page opens on
+scripts/make_video.py   builds the captioned demo from real screenshots
 tests/stub.mjs    a stand-in model used to exercise the loop without spending quota
 ```
 
