@@ -72,7 +72,7 @@ function renderResult(out) {
 
 async function loadRecorded() {
   try {
-    const res = await fetch('demo/runs.json', { cache: 'no-store' });
+    const res = await fetch('runs.json', { cache: 'no-store' });
     if (!res.ok) throw new Error(`no recorded runs (${res.status})`);
     recorded = await res.json();
     selectEl.innerHTML = '';
@@ -103,10 +103,8 @@ function showRun(i) {
 async function runLive() {
   const paragraph = paragraphEl.value.trim();
   if (!paragraph) { setStatus('nothing to check', 'err'); return; }
-  if (!settings.apiKey) {
-    setStatus('live mode needs an endpoint and key', 'err');
-    $('liveNote').textContent = 'Live mode calls a model in this browser. Add an endpoint and key under Model settings to run it; the recorded runs above are real model output and need no key.';
-    return;
+  if (!settings.apiKey && !settings.endpoint) {
+    $('liveNote').textContent = 'Running on the keyless default endpoint. It allows a limited number of replies per network per day; if it refuses, add an endpoint and key under Model settings.';
   }
   clearOutput();
   runBtn.disabled = true;
