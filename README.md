@@ -51,6 +51,13 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
+To re-record the runs the page opens on:
+
+```bash
+node record_runs.mjs          # real model, writes runs.json
+node record_runs.mjs --stub   # plumbing test, no model calls
+```
+
 No build step, no dependencies, no bundler.
 
 **Model.** The default endpoint is keyless so the page works out of the box. It is a public service with a daily free
@@ -83,7 +90,8 @@ agent.js          the loop: plan, search, read, select, judge, verify, repair
 model.js          model client: OpenAI-compatible, retries, backoff, lenient JSON
 tools.js          Wikipedia search and page fetch, relevance and passage selection
 runs.json         the recorded runs the page opens on
-scripts/make_video.py   builds the captioned demo from real screenshots
+record_runs.mjs   records those runs: real model, real Wikipedia, full trace
+make_video.py     builds the captioned demo from real screenshots
 tests/stub.mjs    a stand-in model used to exercise the loop without spending quota
 ```
 
