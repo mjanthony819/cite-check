@@ -69,7 +69,13 @@ export async function checkClaim({ claim, client, onEvent = () => {}, maxAttempt
   let best = { verdict: 'insufficient', quote: '', why: 'no evidence was found', source: null };
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const query = await proposeQuery({ claim, client, history, onEvent });
+    let query;
+    try {
+      query = await proposeQuery({ claim, client, history, onEvent });
+    } catch (err) {
+      onEvent({ type: 'tool', tool: 'model', ok: false, detail: `could not write a query: ${err.message}` });
+      return { claim, verdict: 'insufficient', quote: '', why: `the model was unavailable: ${err.message}`, source: null, attempts: attempt };
+    }
     onEvent({ type: 'step', label: `attempt ${attempt}: search`, detail: query });
 
     let hits = [];
@@ -109,7 +115,13 @@ export async function checkClaim({ claim, client, onEvent = () => {}, maxAttempt
       continue;
     }
 
-    const verdict = await judge({ claim, evidence, client, onEvent });
+    let verdict;
+    try {
+      verdict = await judge({ claim, evidence, client, onEvent });
+    } catch (err) {
+      onEvent({ type: 'tool', tool: 'model', ok: false, detail: `could not judge: ${err.message}` });
+      return { claim, verdict: 'insufficient', quote: '', why: `the model was unavailable: ${err.message}`, source: { title: evidence.title, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(evidence.title.replace(/ /g, '_'))}` }, attempts: attempt };
+    }
     const real = quoteIsReal(verdict.quote, evidence.text);
     if ((verdict.verdict === 'supported' || verdict.verdict === 'contradicted') && !real) {
       onEvent({ type: 'gate', label: 'quote not in evidence', detail: 'the quoted sentence was not found in the article, so the verdict is downgraded' });
@@ -134,7 +146,13 @@ export async function runCheck({ paragraph, client, onEvent = () => {}, maxClaim
   const results = [];
   for (const claim of claims) {
     onEvent({ type: 'claim-start', detail: claim });
-    const result = await checkClaim({ claim, client, onEvent });
+    let result;
+    try {
+      result = await checkClaim({ claim, client, onEvent });
+    } catch (err) {
+      onEvent({ type: 'tool', tool: 'agent', ok: false, detail: `claim abandoned: ${err.message}` });
+      result = { claim, verdict: 'insufficient', quote: '', why: `the check could not finish: ${err.message}`, source: null, attempts: 0 };
+    }
     results.push(result);
     onEvent({ type: 'verdict', detail: `${result.verdict}: ${claim}` });
   }
