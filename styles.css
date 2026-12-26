@@ -70,3 +70,7 @@ footer { padding: 10px 28px 26px; color: var(--muted); font-size: 13px; max-widt
   main { grid-template-columns: 1fr; }
   .trace, .results { grid-column: 1; grid-row: auto; max-height: none; }
 }
+.field { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+h2.spaced { margin-top: 18px; }
+textarea[readonly] { background: #fbfaf6; color: #33322c; }
