@@ -4,23 +4,39 @@ const WIKI = 'https://en.wikipedia.org/w/api.php';
 
 // Wikipedia rate limits bursts (429) and occasionally 5xxs; the agent treats a
 // transient tool failure as something to wait out once before giving up.
-async function getJson(url, timeoutMs = 15000, tries = 3) {
+// Wikipedia throttles bursts harder than anything else the agent touches, so
+// requests are spaced and 429s back off hard rather than immediately.
+let lastRequestAt = 0;
+async function pace(minGapMs = 350) {
+  const wait = Math.max(0, lastRequestAt + minGapMs - Date.now());
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastRequestAt = Date.now();
+}
+
+// Wikipedia throttles unidentified clients (429 from its edge proxy). Browsers
+// send their own User-Agent and refuse to let script set one; Node does not, so
+// the Node path identifies itself.
+const USER_AGENT = 'CiteCheck/1.0 (hackathon project; https://github.com/mjanthony819/cite-check)';
+
+async function getJson(url, timeoutMs = 15000, tries = 4) {
   let lastErr = null;
   for (let attempt = 1; attempt <= tries; attempt++) {
+    await pace();
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-      const res = await fetch(url, { signal: ctl.signal });
+      const headers = typeof window === 'undefined' ? { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } : {};
+      const res = await fetch(url, { signal: ctl.signal, headers });
       if (res.status === 429 || res.status >= 500) {
         lastErr = new Error(`HTTP ${res.status}`);
-        if (attempt < tries) { await new Promise((r) => setTimeout(r, 1200 * attempt)); continue; }
+        if (attempt < tries) { await new Promise((r) => setTimeout(r, 3000 * attempt)); continue; }
         throw lastErr;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
     } catch (err) {
       lastErr = err;
-      if (attempt < tries) await new Promise((r) => setTimeout(r, 1200 * attempt));
+      if (attempt < tries) await new Promise((r) => setTimeout(r, 3000 * attempt));
     } finally {
       clearTimeout(timer);
     }
