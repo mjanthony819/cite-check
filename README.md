@@ -72,6 +72,19 @@ selector at the top.
 
 **Live mode.** With an endpoint and key under Model settings, the same loop runs in the browser on your own model.
 
+## What it scored
+
+A six-claim test set, run through the live page on 27 December 2026: three claims labelled *supported* and three
+labelled *contradicted* by hand, then compared with what the agent returned.
+
+**5 of 6 verdicts matched the hand label.** All six carried a quote that was actually present in the article the agent
+fetched, so none of the six rested on an invented citation. The one miss was a claim that is true and well covered
+("the adult human body has 206 bones"): the agent returned `insufficient` after three attempts. Every error so far is a
+refusal, not a false confirmation.
+
+Six claims is a small set and this is not an accuracy claim. It is the number the code produced, and the harness that
+produced it (`eval/run.mjs`, `eval/claims.json`) is in the repo so it can be re-run and extended.
+
 ## What it is not
 
 - It checks against English Wikipedia only. A claim that Wikipedia does not cover comes back `insufficient`, which is
