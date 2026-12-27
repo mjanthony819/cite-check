@@ -2,7 +2,7 @@
 // to believe it: a verdict only counts as "supported" or "contradicted" when
 // the quoted sentence is actually present in the evidence the agent fetched.
 import { parseJsonLoose } from './model.js';
-import { wikiSearch, wikiPage, overlap, selectPassages, titleAffinity, contentWords } from './tools.js';
+import { wikiSearch, wikiPage, overlap, selectPassages, titleAffinity, contentWords } from './wikitools.js';
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
