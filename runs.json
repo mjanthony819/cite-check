@@ -1,0 +1,664 @@
+{
+ "note": "Real runs: the model wrote the queries and the verdicts, the tools fetched live English Wikipedia, and every quoted sentence was checked against the article before the verdict was kept.",
+ "recorded_with": "keyless default endpoint (text.pollinations.ai), model gpt-6-luna-classic",
+ "generated_at": "2026-12-27T00:55:00Z",
+ "runs": [
+  {
+   "label": "Mixed paragraph: one true claim, one false, one misattributed",
+   "model": "gpt-6-luna-classic (keyless default endpoint)",
+   "recorded_at": "2026-12-27T00:54:00Z",
+   "paragraph": "India is the world most populous country. The Eiffel Tower stands in Berlin. Solar power supplied about 5% of global electricity in 2023.",
+   "events": [
+    {
+     "detail": "splitting the paragraph into checkable claims",
+     "label": "plan",
+     "type": "step"
+    },
+    {
+     "detail": "India is the world's most populous country. | The Eiffel Tower stands in Berlin. | Solar power supplied about 5% of global electricity in 2023.",
+     "label": "3 claim(s)",
+     "type": "observation"
+    },
+    {
+     "detail": "India is the world's most populous country.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "India population world most populous",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): List of countries and dependencies by population, List of largest cities, List of states and union territories of India by population",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of countries and dependencies by population\" - 2748 chars, relevance 36%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of largest cities\" - 4819 chars, relevance 9%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of states and union territories of India by population\" - 3955 chars, relevance 54%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of cities in India by population\" - 1533 chars, relevance 41%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 1417 chars from \"List of states and union territories of India by population\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence is present in the article",
+     "label": "quote verified",
+     "type": "gate"
+    },
+    {
+     "detail": "supported: India is the world's most populous country.",
+     "type": "verdict"
+    },
+    {
+     "detail": "The Eiffel Tower stands in Berlin.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "Eiffel Tower Berlin",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): Eiffel Tower replicas and derivatives, Erika Eiffel, Eiffel Tower",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Eiffel Tower replicas and derivatives\" - 3457 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Erika Eiffel\" - 2875 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Eiffel Tower\" - 45143 chars, relevance 89%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Berlin Radio Tower\" - 7179 chars, relevance 52%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2911 chars from \"Eiffel Tower\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence was not found in the article, so the verdict is downgraded",
+     "label": "quote not in evidence",
+     "type": "gate"
+    },
+    {
+     "detail": "insufficient evidence, so the agent reformulates the search",
+     "label": "repair",
+     "type": "step"
+    },
+    {
+     "detail": "Eiffel Tower location",
+     "label": "attempt 2: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): Eiffel Tower replicas and derivatives, List of names on the Eiffel Tower, Eiffel Tower",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Eiffel Tower replicas and derivatives\" - 3457 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of names on the Eiffel Tower\" - 6475 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Eiffel Tower\" - 45143 chars, relevance 89%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Gustave Eiffel\" - 30478 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2911 chars from \"Eiffel Tower\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence was not found in the article, so the verdict is downgraded",
+     "label": "quote not in evidence",
+     "type": "gate"
+    },
+    {
+     "detail": "insufficient evidence, so the agent reformulates the search",
+     "label": "repair",
+     "type": "step"
+    },
+    {
+     "detail": "Eiffel Tower France",
+     "label": "attempt 3: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): Eiffel Tower, List of names on the Eiffel Tower, Eiffel Tower replicas and derivatives",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Eiffel Tower\" - 45143 chars, relevance 89%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of names on the Eiffel Tower\" - 6475 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Eiffel Tower replicas and derivatives\" - 3457 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Gustave Eiffel\" - 30478 chars, relevance 50%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2911 chars from \"Eiffel Tower\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence was not found in the article, so the verdict is downgraded",
+     "label": "quote not in evidence",
+     "type": "gate"
+    },
+    {
+     "detail": "insufficient: The Eiffel Tower stands in Berlin.",
+     "type": "verdict"
+    },
+    {
+     "detail": "Solar power supplied about 5% of global electricity in 2023.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "solar power global electricity 2023",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): Concentrated solar power, Solar power by country, Solar power",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Concentrated solar power\" - 41152 chars, relevance 69%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Solar power by country\" - 44089 chars, relevance 75%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Solar power\" - 29676 chars, relevance 94%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Solar power in Australia\" - 19444 chars, relevance 62%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2868 chars from \"Solar power\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence is present in the article",
+     "label": "quote verified",
+     "type": "gate"
+    },
+    {
+     "detail": "contradicted: Solar power supplied about 5% of global electricity in 2023.",
+     "type": "verdict"
+    }
+   ],
+   "result": {
+    "claims": [
+     "India is the world's most populous country.",
+     "The Eiffel Tower stands in Berlin.",
+     "Solar power supplied about 5% of global electricity in 2023."
+    ],
+    "counts": {
+     "contradicted": 1,
+     "insufficient": 1,
+     "supported": 1
+    },
+    "ms": 382075,
+    "results": [
+     {
+      "attempts": 1,
+      "claim": "India is the world's most populous country.",
+      "quote": "As of 2026, with an estimated population of 1.47 billion, India is the world's most populous country.",
+      "source": {
+       "title": "List of states and union territories of India by population",
+       "url": "https://en.wikipedia.org/wiki/List_of_states_and_union_territories_of_India_by_population"
+      },
+      "verdict": "supported",
+      "why": "The evidence explicitly states that India is the world's most populous country as of 2026."
+     },
+     {
+      "attempts": 3,
+      "claim": "The Eiffel Tower stands in Berlin.",
+      "quote": "From 1914, at the outbreak of World War I, a radio transmitter located in the tower jammed German radio communications, seriously hindering their advance on Paris and contributing to the Allied victory at the First Battle of the Marne.",
+      "source": {
+       "title": "Eiffel Tower",
+       "url": "https://en.wikipedia.org/wiki/Eiffel_Tower"
+      },
+      "verdict": "insufficient",
+      "why": "the model quoted something that is not in the source"
+     },
+     {
+      "attempts": 1,
+      "claim": "Solar power supplied about 5% of global electricity in 2023.",
+      "quote": "In 2025, solar power generated 9% of global electricity. In 2024, solar generated 7% of global electricity and over 1% of primary energy (2.7% by the substitution method), adding twice as much new electricity as coal.",
+      "source": {
+       "title": "Solar power",
+       "url": "https://en.wikipedia.org/wiki/Solar_power"
+      },
+      "verdict": "contradicted",
+      "why": "The evidence states solar generated 7% of global electricity in 2024, which is incompatible with the claim that it supplied about 5% in 2023."
+     }
+    ]
+   }
+  },
+  {
+   "label": "Science paragraph: two checkable claims",
+   "model": "gpt-6-luna-classic (keyless default endpoint)",
+   "recorded_at": "2026-12-27T00:54:00Z",
+   "paragraph": "Mount Everest is the tallest mountain above sea level on Earth. Light travels at about 300,000 kilometres per second in a vacuum.",
+   "events": [
+    {
+     "detail": "splitting the paragraph into checkable claims",
+     "label": "plan",
+     "type": "step"
+    },
+    {
+     "detail": "Mount Everest is the tallest mountain above sea level on Earth. | Light travels at about 300,000 kilometres per second in a vacuum.",
+     "label": "2 claim(s)",
+     "type": "observation"
+    },
+    {
+     "detail": "Mount Everest is the tallest mountain above sea level on Earth.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "falling back to the claim itself as the query",
+     "label": "query unparseable",
+     "type": "gate"
+    },
+    {
+     "detail": "Mount Everest is the tallest mountain",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): List of highest mountains on Earth, Tallest mountain, Mount Everest",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of highest mountains on Earth\" - 6881 chars, relevance 45%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Tallest mountain\" - 1640 chars, relevance 94%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Mount Everest\" - 89652 chars, relevance 100%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"List of people who died climbing Mount Everest\" - 4740 chars, relevance 46%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2838 chars from \"Mount Everest\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence is present in the article",
+     "label": "quote verified",
+     "type": "gate"
+    },
+    {
+     "detail": "supported: Mount Everest is the tallest mountain above sea level on Earth.",
+     "type": "verdict"
+    },
+    {
+     "detail": "Light travels at about 300,000 kilometres per second in a vacuum.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "falling back to the claim itself as the query",
+     "label": "query unparseable",
+     "type": "gate"
+    },
+    {
+     "detail": "Light travels at about 300,000 kilometres",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): Orders of magnitude (length), Ole R\u00f8mer, Mount Unzen",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Orders of magnitude (length)\" - 74615 chars, relevance 35%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Ole R\u00f8mer\" - 12544 chars, relevance 40%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Mount Unzen\" - 7810 chars, relevance 30%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Sudanese civil war (2023\u2013present)\" - 96105 chars, relevance 15%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2761 chars from \"Ole R\u00f8mer\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence is present in the article",
+     "label": "quote verified",
+     "type": "gate"
+    },
+    {
+     "detail": "supported: Light travels at about 300,000 kilometres per second in a vacuum.",
+     "type": "verdict"
+    }
+   ],
+   "result": {
+    "claims": [
+     "Mount Everest is the tallest mountain above sea level on Earth.",
+     "Light travels at about 300,000 kilometres per second in a vacuum."
+    ],
+    "counts": {
+     "supported": 2
+    },
+    "ms": 288709,
+    "results": [
+     {
+      "attempts": 1,
+      "claim": "Mount Everest is the tallest mountain above sea level on Earth.",
+      "quote": "The summit of Everest is the point at which Earth's surface reaches the greatest distance above sea level.",
+      "source": {
+       "title": "Mount Everest",
+       "url": "https://en.wikipedia.org/wiki/Mount_Everest"
+      },
+      "verdict": "supported",
+      "why": "The evidence explicitly states that Everest's summit is the point on Earth's surface farthest above sea level."
+     },
+     {
+      "attempts": 1,
+      "claim": "Light travels at about 300,000 kilometres per second in a vacuum.",
+      "quote": "In 1809, again making use of observations of Io, but this time with the benefit of more than a century of increasingly precise observations, the astronomer Jean Baptiste Joseph Delambre reported the time for light to travel from the Sun to the Earth as 8 minutes and 12 seconds. Depending on the value assumed for the astronomical unit, this yields the speed of light as just a little more than 300,000 kilometres per second.",
+      "source": {
+       "title": "Ole R\u00f8mer",
+       "url": "https://en.wikipedia.org/wiki/Ole_R%C3%B8mer"
+      },
+      "verdict": "supported",
+      "why": "The evidence explicitly states that Delambre's calculation of light speed from Io observations yields a value just over 300,000 km/s, directly supporting the claim."
+     }
+    ]
+   }
+  },
+  {
+   "label": "History paragraph with a misattributed claim",
+   "model": "gpt-6-luna-classic (keyless default endpoint)",
+   "recorded_at": "2026-12-27T00:54:00Z",
+   "paragraph": "The 1918 flu pandemic killed more people than the First World War. Aspirin was first synthesised by Bayer in 1825.",
+   "events": [
+    {
+     "detail": "splitting the paragraph into checkable claims",
+     "label": "plan",
+     "type": "step"
+    },
+    {
+     "detail": "The 1918 flu pandemic killed more people than the First World War. | Aspirin was first synthesised by Bayer in 1825.",
+     "label": "2 claim(s)",
+     "type": "observation"
+    },
+    {
+     "detail": "The 1918 flu pandemic killed more people than the First World War.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "1918 flu pandemic deaths world war one",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): 2009 swine flu pandemic, World War I casualties, 1918 flu pandemic in India",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"2009 swine flu pandemic\" - 55407 chars, relevance 68%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"World War I casualties\" - 61315 chars, relevance 63%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"1918 flu pandemic in India\" - 8230 chars, relevance 81%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Spanish flu\" - 65726 chars, relevance 73%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2976 chars from \"1918 flu pandemic in India\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence is present in the article",
+     "label": "quote verified",
+     "type": "gate"
+    },
+    {
+     "detail": "supported: The 1918 flu pandemic killed more people than the First World War.",
+     "type": "verdict"
+    },
+    {
+     "detail": "Aspirin was first synthesised by Bayer in 1825.",
+     "type": "claim-start"
+    },
+    {
+     "detail": "falling back to the claim itself as the query",
+     "label": "query unparseable",
+     "type": "gate"
+    },
+    {
+     "detail": "Aspirin was first synthesised by Bayer",
+     "label": "attempt 1: search",
+     "type": "step"
+    },
+    {
+     "detail": "5 hit(s): History of aspirin, Felix Hoffmann, Nonsteroidal anti-inflammatory drug",
+     "ok": true,
+     "tool": "wiki_search",
+     "type": "tool"
+    },
+    {
+     "detail": "\"History of aspirin\" - 29087 chars, relevance 64%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Felix Hoffmann\" - 4462 chars, relevance 27%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Nonsteroidal anti-inflammatory drug\" - 33700 chars, relevance 36%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "\"Arthur Eichengr\u00fcn\" - 9861 chars, relevance 27%",
+     "ok": true,
+     "tool": "wiki_page",
+     "type": "tool"
+    },
+    {
+     "detail": "using 2653 chars from \"History of aspirin\"",
+     "label": "evidence",
+     "type": "observation"
+    },
+    {
+     "detail": "the quoted sentence is present in the article",
+     "label": "quote verified",
+     "type": "gate"
+    },
+    {
+     "detail": "contradicted: Aspirin was first synthesised by Bayer in 1825.",
+     "type": "verdict"
+    }
+   ],
+   "result": {
+    "claims": [
+     "The 1918 flu pandemic killed more people than the First World War.",
+     "Aspirin was first synthesised by Bayer in 1825."
+    ],
+    "counts": {
+     "contradicted": 1,
+     "supported": 1
+    },
+    "ms": 302998,
+    "results": [
+     {
+      "attempts": 1,
+      "claim": "The 1918 flu pandemic killed more people than the First World War.",
+      "quote": "Of the estimated 50 million deaths worldwide, 10 million to 20 million deaths were from India, the highest death toll worldwide.",
+      "source": {
+       "title": "1918 flu pandemic in India",
+       "url": "https://en.wikipedia.org/wiki/1918_flu_pandemic_in_India"
+      },
+      "verdict": "supported",
+      "why": "The evidence states that India suffered 10\u201320 million deaths from the 1918 flu, which is consistent with the claim that the pandemic killed more people than the First World War."
+     },
+     {
+      "attempts": 1,
+      "claim": "Aspirin was first synthesised by Bayer in 1825.",
+      "quote": "Aspirin (acetylsalicylic acid), an organic compound that does not occur in nature, was first synthesised in 1899.",
+      "source": {
+       "title": "History of aspirin",
+       "url": "https://en.wikipedia.org/wiki/History_of_aspirin"
+      },
+      "verdict": "contradicted",
+      "why": "The evidence states aspirin was first synthesised in 1899, not 1825."
+     }
+    ]
+   }
+  }
+ ]
+}
