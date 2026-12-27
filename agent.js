@@ -7,8 +7,8 @@ import { wikiSearch, wikiPage, overlap, selectPassages, titleAffinity, contentWo
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 export async function extractClaims({ paragraph, client, onEvent = () => {}, maxClaims = 5 }) {
-  const sys = 'You split a paragraph into atomic factual claims that can be checked against an encyclopedia. Reply with JSON only.';
-  const user = `Paragraph:\n"""${paragraph}"""\n\nReturn {"claims": ["...", "..."]} with at most ${maxClaims} claims, each a single self-contained sentence that keeps the numbers and names it needs. Skip opinions, predictions and anything that is not checkable. If nothing is checkable return {"claims": []}.`;
+  const sys = 'You split a paragraph into atomic factual claims that can be checked against an encyclopedia, and write a short Wikipedia search query for each. Reply with JSON only.';
+  const user = `Paragraph:\n"""${paragraph}"""\n\nReturn {"claims": [{"claim": "<one self-contained sentence, keeping the numbers and names it needs>", "query": "<2 to 6 keywords for Wikipedia>"}]} with at most ${maxClaims} claims. Skip opinions, predictions and anything that is not checkable. If nothing is checkable return {"claims": []}.`;
   onEvent({ type: 'step', label: 'plan', detail: 'splitting the paragraph into checkable claims' });
   const raw = await client.call([{ role: 'system', content: sys }, { role: 'user', content: user }]);
   const parsed = parseJsonLoose(raw);
@@ -16,8 +16,11 @@ export async function extractClaims({ paragraph, client, onEvent = () => {}, max
     onEvent({ type: 'gate', label: 'plan unparseable', detail: 'model reply was not JSON; no claims extracted' });
     return [];
   }
-  const claims = parsed.claims.map((c) => String(c).trim()).filter(Boolean).slice(0, maxClaims);
-  onEvent({ type: 'observation', label: `${claims.length} claim(s)`, detail: claims.join(' | ') });
+  const claims = parsed.claims
+    .map((c) => (typeof c === 'string' ? { claim: c, query: '' } : { claim: String(c.claim || '').trim(), query: String(c.query || '').trim() }))
+    .filter((c) => c.claim)
+    .slice(0, maxClaims);
+  onEvent({ type: 'observation', label: `${claims.length} claim(s)`, detail: claims.map((c) => c.query ? `${c.claim} [query: ${c.query}]` : c.claim).join(' | ') });
   return claims;
 }
 
@@ -44,8 +47,8 @@ async function proposeQuery({ claim, client, history, onEvent }) {
 }
 
 async function judge({ claim, evidence, client, onEvent }) {
-  const sys = 'You are a strict fact checker. You may only use the evidence given. Reply with JSON only.';
-  const user = `Claim: "${claim}"\n\nEvidence from Wikipedia article "${evidence.title}":\n"""${evidence.passages || evidence.text.slice(0, 3000)}"""\n\nDecide one verdict:\n- "supported": the evidence states the claim, and you can quote the sentence that does it.\n- "contradicted": the evidence states something incompatible with the claim, and you can quote it.\n- "insufficient": the evidence does not settle it. Use this whenever you are unsure.\nReturn {"verdict":"...","quote":"<verbatim sentence copied from the evidence>","why":"<one short sentence>"}. The quote must be copied exactly from the evidence text; do not paraphrase it.`;
+  const sys = 'You are a strict fact checker. You may only use the evidence given, and you are expected to answer "insufficient" often. Reply with JSON only.';
+  const user = `Claim: "${claim}"\n\nEvidence from Wikipedia article "${evidence.title}":\n"""${evidence.passages || evidence.text.slice(0, 3000)}"""\n\nDecide one verdict.\n- "supported": the evidence states this claim, and you can quote the exact sentence that does it. The quoted sentence must contain the claim's key names and numbers.\n- "contradicted": the evidence states something that cannot both be true with the claim - the same thing, at the same time, with a different value. A different figure for a different year, or about a different subject, is NOT a contradiction.\n- "insufficient": the evidence does not settle it. Use this when the evidence is about the right topic but does not state the claim's specific figures, dates or names.\nReturn {"verdict":"...","quote":"<verbatim sentence copied from the evidence>","why":"<one short sentence>"}. The quote must be copied exactly from the evidence text; do not paraphrase it. If you answer supported or contradicted, the quote must be the sentence that carries the claim's own numbers or names.`;
   const raw = await client.call([{ role: 'system', content: sys }, { role: 'user', content: user }]);
   const parsed = parseJsonLoose(raw);
   if (!parsed || !parsed.verdict) {
@@ -56,6 +59,20 @@ async function judge({ claim, evidence, client, onEvent }) {
   return { verdict, quote: String(parsed.quote || '').trim(), why: String(parsed.why || '').trim() };
 }
 
+// Numbers in a claim are the part that most often gets waved through: a quote
+// about the same topic but a different figure must not count as support.
+function numbersIn(text) {
+  return (String(text).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => Number(n.replace(/,/g, '')));
+}
+
+function numbersAgree(claim, quote) {
+  const want = numbersIn(claim);
+  if (!want.length) return true;
+  const have = numbersIn(quote);
+  if (!have.length) return false;
+  return want.some((w) => have.some((h) => h === w || (w !== 0 && Math.abs(h - w) / Math.max(Math.abs(w), 1) <= 0.02)));
+}
+
 // The gate: a quote that is not in the evidence means the model invented it, so
 // the verdict is downgraded no matter how confident the prose sounded.
 function quoteIsReal(quote, text) {
@@ -64,14 +81,17 @@ function quoteIsReal(quote, text) {
   return norm(text).includes(q);
 }
 
-export async function checkClaim({ claim, client, onEvent = () => {}, maxAttempts = 3 }) {
+export async function checkClaim({ claim, initialQuery = '', client, onEvent = () => {}, maxAttempts = 3 }) {
   const history = [];
   let best = { verdict: 'insufficient', quote: '', why: 'no evidence was found', source: null };
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let query;
     try {
-      query = await proposeQuery({ claim, client, history, onEvent });
+      // The planning call already wrote a query for this claim, so the first
+      // attempt costs no extra model call. Later attempts are the model's own
+      // reformulations.
+      query = attempt === 1 && initialQuery ? initialQuery : await proposeQuery({ claim, client, history, onEvent });
     } catch (err) {
       onEvent({ type: 'tool', tool: 'model', ok: false, detail: `could not write a query: ${err.message}` });
       return { claim, verdict: 'insufficient', quote: '', why: `the model was unavailable: ${err.message}`, source: null, attempts: attempt };
@@ -129,6 +149,11 @@ export async function checkClaim({ claim, client, onEvent = () => {}, maxAttempt
       verdict.why = 'the model quoted something that is not in the source';
     } else if (real) {
       onEvent({ type: 'gate', label: 'quote verified', detail: 'the quoted sentence is present in the article' });
+      if (verdict.verdict !== 'insufficient' && !numbersAgree(claim, verdict.quote)) {
+        onEvent({ type: 'gate', label: 'numbers do not match', detail: 'the quoted sentence does not carry the claim\'s figures, so the verdict is downgraded' });
+        verdict.verdict = 'insufficient';
+        verdict.why = 'the quoted sentence is real but does not carry the claim\'s figures';
+      }
     }
 
     best = { ...verdict, source: { title: evidence.title, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(evidence.title.replace(/ /g, '_'))}` } };
@@ -144,11 +169,12 @@ export async function runCheck({ paragraph, client, onEvent = () => {}, maxClaim
   const started = performance.now();
   const claims = await extractClaims({ paragraph, client, onEvent, maxClaims });
   const results = [];
-  for (const claim of claims) {
+  for (const item of claims) {
+    const claim = item.claim;
     onEvent({ type: 'claim-start', detail: claim });
     let result;
     try {
-      result = await checkClaim({ claim, client, onEvent });
+      result = await checkClaim({ claim, initialQuery: item.query, client, onEvent });
     } catch (err) {
       onEvent({ type: 'tool', tool: 'agent', ok: false, detail: `claim abandoned: ${err.message}` });
       result = { claim, verdict: 'insufficient', quote: '', why: `the check could not finish: ${err.message}`, source: null, attempts: 0 };
