@@ -48,7 +48,7 @@ async function proposeQuery({ claim, client, history, onEvent }) {
 
 async function judge({ claim, evidence, client, onEvent }) {
   const sys = 'You are a careful fact checker. You decide from the evidence given, and you answer supported or contradicted when the evidence settles the claim, even if the wording differs. Reply with JSON only.';
-  const user = `Claim: "${claim}"\n\nEvidence from Wikipedia article "${evidence.title}":\n"""${evidence.passages || evidence.text.slice(0, 3000)}"""\n\nDecide one verdict.\n- "supported": the evidence states this claim. The wording does not need to match: a sentence that states the same fact in different words, or gives a more precise figure that rounds to the claim's figure, counts as support. Quote the sentence that does it.\n- "contradicted": the evidence states something that cannot both be true with the claim. That includes: the same quantity at the same time with a different value; the same subject placed in a different location; the same event given a different date; the same thing attributed to a different person or organisation. A figure for a different year, or a fact about a different subject, is NOT a contradiction.\n- "insufficient": the evidence does not settle it. Use this only when the evidence is about the right topic but genuinely says nothing about the claim's specific figures, dates, places or names. It is not for cases where the evidence states the fact in other words, and not for cases where the evidence points the other way - those are supported and contradicted.\nReturn {"verdict":"...","quote":"<verbatim sentence copied from the evidence>","why":"<one short sentence>"}. The quote must be copied exactly from the evidence text; do not paraphrase it. If you answer supported or contradicted, the quote must be the sentence that carries the claim's own numbers or names.`;
+  const user = `Claim: "${claim}"\n\nEvidence from Wikipedia article "${evidence.title}":\n"""${evidence.passages || evidence.text.slice(0, 3000)}"""\n\nDecide one verdict.\n- "supported": the evidence states this claim. The wording does not need to match: a sentence that states the same fact in different words, or gives a more precise figure that rounds to the claim's figure, counts as support. Quote the sentence that does it.\n- "contradicted": the evidence states something that cannot both be true with the claim. That includes: the same quantity at the same time with a different value; the same subject placed in a different location; the same event given a different date; the same thing attributed to a different person or organisation. A figure for a different year, a different scope (a national figure does not settle a global claim, a sector does not settle a total) or a different subject is NOT a contradiction.\n- "insufficient": the evidence does not settle it. Use this only when the evidence is about the right topic but genuinely says nothing about the claim's specific figures, dates, places or names. It is not for cases where the evidence states the fact in other words, and not for cases where the evidence points the other way - those are supported and contradicted.\nReturn {"verdict":"...","quote":"<verbatim sentence copied from the evidence>","why":"<one short sentence>"}. The quote must be copied exactly from the evidence text; do not paraphrase it. If you answer supported or contradicted, the quote must be the sentence that carries the claim's own numbers or names.`;
   const raw = await client.call([{ role: 'system', content: sys }, { role: 'user', content: user }]);
   const parsed = parseJsonLoose(raw);
   if (!parsed || !parsed.verdict) {
@@ -72,10 +72,13 @@ function numbersAgree(claim, quote) {
   if (!want.length) return true;
   const have = numbersIn(quote);
   if (!have.length) return false;
+  const wantValues = want.filter((n) => !isYear(n));
+  const haveValues = have.filter((n) => !isYear(n));
+  // A shared year is not agreement: "12% in 2023" does not contradict or support
+  // "5% in 2023" unless the figures themselves line up.
+  if (wantValues.length && !haveValues.length) return false;
   return want.some((w) => have.some((h) => {
     if (h === w) return true;
-    // Years must match exactly; a two per cent tolerance would call 2024 and
-    // 2023 the same number, which is exactly the mistake this gate exists for.
     if (isYear(w) || isYear(h)) return false;
     return w !== 0 && Math.abs(h - w) / Math.max(Math.abs(w), 1) <= 0.02;
   }));
