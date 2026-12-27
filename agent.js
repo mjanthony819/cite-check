@@ -47,8 +47,8 @@ async function proposeQuery({ claim, client, history, onEvent }) {
 }
 
 async function judge({ claim, evidence, client, onEvent }) {
-  const sys = 'You are a strict fact checker. You may only use the evidence given, and you are expected to answer "insufficient" often. Reply with JSON only.';
-  const user = `Claim: "${claim}"\n\nEvidence from Wikipedia article "${evidence.title}":\n"""${evidence.passages || evidence.text.slice(0, 3000)}"""\n\nDecide one verdict.\n- "supported": the evidence states this claim, and you can quote the exact sentence that does it. The quoted sentence must contain the claim's key names and numbers.\n- "contradicted": the evidence states something that cannot both be true with the claim. That includes: the same quantity at the same time with a different value; the same subject placed in a different location; the same event given a different date; the same thing attributed to a different person or organisation. A figure for a different year, or a fact about a different subject, is NOT a contradiction.\n- "insufficient": the evidence does not settle it. Use this when the evidence is about the right topic but says nothing about the claim's specific figures, dates, places or names. Do not use it merely because the evidence contradicts the claim politely - if the article states the subject is somewhere else, or happened at another time, that is a contradiction.\nReturn {"verdict":"...","quote":"<verbatim sentence copied from the evidence>","why":"<one short sentence>"}. The quote must be copied exactly from the evidence text; do not paraphrase it. If you answer supported or contradicted, the quote must be the sentence that carries the claim's own numbers or names.`;
+  const sys = 'You are a careful fact checker. You decide from the evidence given, and you answer supported or contradicted when the evidence settles the claim, even if the wording differs. Reply with JSON only.';
+  const user = `Claim: "${claim}"\n\nEvidence from Wikipedia article "${evidence.title}":\n"""${evidence.passages || evidence.text.slice(0, 3000)}"""\n\nDecide one verdict.\n- "supported": the evidence states this claim. The wording does not need to match: a sentence that states the same fact in different words, or gives a more precise figure that rounds to the claim's figure, counts as support. Quote the sentence that does it.\n- "contradicted": the evidence states something that cannot both be true with the claim. That includes: the same quantity at the same time with a different value; the same subject placed in a different location; the same event given a different date; the same thing attributed to a different person or organisation. A figure for a different year, or a fact about a different subject, is NOT a contradiction.\n- "insufficient": the evidence does not settle it. Use this only when the evidence is about the right topic but genuinely says nothing about the claim's specific figures, dates, places or names. It is not for cases where the evidence states the fact in other words, and not for cases where the evidence points the other way - those are supported and contradicted.\nReturn {"verdict":"...","quote":"<verbatim sentence copied from the evidence>","why":"<one short sentence>"}. The quote must be copied exactly from the evidence text; do not paraphrase it. If you answer supported or contradicted, the quote must be the sentence that carries the claim's own numbers or names.`;
   const raw = await client.call([{ role: 'system', content: sys }, { role: 'user', content: user }]);
   const parsed = parseJsonLoose(raw);
   if (!parsed || !parsed.verdict) {
@@ -149,10 +149,10 @@ export async function checkClaim({ claim, initialQuery = '', client, onEvent = (
       verdict.why = 'the model quoted something that is not in the source';
     } else if (real) {
       onEvent({ type: 'gate', label: 'quote verified', detail: 'the quoted sentence is present in the article' });
-      if (verdict.verdict !== 'insufficient' && !numbersAgree(claim, verdict.quote)) {
-        onEvent({ type: 'gate', label: 'numbers do not match', detail: 'the quoted sentence does not carry the claim\'s figures, so the verdict is downgraded' });
+      if (verdict.verdict === 'contradicted' && !numbersAgree(claim, verdict.quote)) {
+        onEvent({ type: 'gate', label: 'numbers do not match', detail: 'a contradiction has to carry the claim\'s own figures, so the verdict is downgraded' });
         verdict.verdict = 'insufficient';
-        verdict.why = 'the quoted sentence is real but does not carry the claim\'s figures';
+        verdict.why = 'the quoted sentence is real but does not carry the claim\'s figures, so it does not contradict it';
       }
     }
 
