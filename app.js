@@ -72,7 +72,9 @@ function renderResult(out) {
 
 async function loadRecorded() {
   try {
-    const res = await fetch('runs.json', { cache: 'no-store' });
+    // cache-buster: the recorded runs change when a new set is recorded, and a
+    // stale CDN copy would show an old run under the new label.
+    const res = await fetch(`runs.json?ts=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`no recorded runs (${res.status})`);
     recorded = await res.json();
     selectEl.innerHTML = '';
