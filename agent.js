@@ -65,12 +65,20 @@ function numbersIn(text) {
   return (String(text).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => Number(n.replace(/,/g, '')));
 }
 
+const isYear = (n) => Number.isInteger(n) && n >= 1500 && n <= 2200;
+
 function numbersAgree(claim, quote) {
   const want = numbersIn(claim);
   if (!want.length) return true;
   const have = numbersIn(quote);
   if (!have.length) return false;
-  return want.some((w) => have.some((h) => h === w || (w !== 0 && Math.abs(h - w) / Math.max(Math.abs(w), 1) <= 0.02)));
+  return want.some((w) => have.some((h) => {
+    if (h === w) return true;
+    // Years must match exactly; a two per cent tolerance would call 2024 and
+    // 2023 the same number, which is exactly the mistake this gate exists for.
+    if (isYear(w) || isYear(h)) return false;
+    return w !== 0 && Math.abs(h - w) / Math.max(Math.abs(w), 1) <= 0.02;
+  }));
 }
 
 // The gate: a quote that is not in the evidence means the model invented it, so
