@@ -94,6 +94,10 @@ export function overlap(claim, text) {
 // mostly irrelevant to one claim, and a model handed 30k characters drifts.
 export function selectPassages(claim, text, maxChars = 3000) {
   const paras = String(text || '').split(/\n{2,}/).map((p) => p.trim()).filter((p) => p.length > 60);
+  // The lead paragraph almost always carries the article's core fact (what it
+  // is, where it is), and a claim's own words rarely overlap with it, so it is
+  // always included rather than left to the ranking.
+  const lead = paras[0] || '';
   const words = new Set(contentWords(claim));
   const scored = paras.map((p) => {
     const pw = new Set(contentWords(p));
@@ -103,7 +107,9 @@ export function selectPassages(claim, text, maxChars = 3000) {
   }).sort((a, b) => b.score - a.score);
   const out = [];
   let used = 0;
+  if (lead) { out.push(lead); used += lead.length; }
   for (const { p } of scored) {
+    if (p === lead) continue;
     if (used + p.length > maxChars) continue;
     out.push(p);
     used += p.length;
